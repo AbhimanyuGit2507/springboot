@@ -13,8 +13,6 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
-import java.time.LocalDateTime;
-
 @Configuration
 @EnableWebSecurity
 @EnableMethodSecurity
@@ -50,22 +48,20 @@ public class SecurityConfig {
                             response.setStatus(HttpStatus.UNAUTHORIZED.value());
                             response.setContentType(MediaType.APPLICATION_JSON_VALUE);
                             response.getWriter().write(
-                                    "{\"timestamp\":\"" + LocalDateTime.now() + "\","
-                                    + "\"status\":401,"
-                                    + "\"error\":\"Unauthorized\","
+                                    "{\"status\":401,"
                                     + "\"message\":\"Authentication required\","
-                                    + "\"path\":\"" + request.getRequestURI() + "\"}"
+                                    + "\"path\":\"" + request.getRequestURI() + "\","
+                                    + "\"errors\":{}}"
                             );
                         })
                         .accessDeniedHandler((request, response, accessDeniedException) -> {
                             response.setStatus(HttpStatus.FORBIDDEN.value());
                             response.setContentType(MediaType.APPLICATION_JSON_VALUE);
                             response.getWriter().write(
-                                    "{\"timestamp\":\"" + LocalDateTime.now() + "\","
-                                    + "\"status\":403,"
-                                    + "\"error\":\"Forbidden\","
+                                    "{\"status\":403,"
                                     + "\"message\":\"You do not have permission to perform this action\","
-                                    + "\"path\":\"" + request.getRequestURI() + "\"}"
+                                    + "\"path\":\"" + request.getRequestURI() + "\","
+                                    + "\"errors\":{}}"
                             );
                         })
                 )

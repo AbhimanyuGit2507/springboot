@@ -1,7 +1,7 @@
 {
   "info": {
-    "name": "Home Repair Service Hub (Lab 02 + Final Project)",
-    "description": "Complete Postman collection for Lab 02 DTO APIs and the JWT-protected Final Project workflow.",
+    "name": "Home Repair Service Hub (Lab 02 + Lab 03 + Final Project)",
+    "description": "Postman collection covering Lab 02/03 validation, pagination, error handling, and the JWT Final Project workflow.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -11,17 +11,187 @@
     { "key": "provider2Token", "value": "" },
     { "key": "requestId", "value": "1" },
     { "key": "quote1Id", "value": "1" },
-    { "key": "quote2Id", "value": "2" },
     { "key": "bookingId", "value": "1" },
     { "key": "profileId", "value": "1" },
     { "key": "listingId", "value": "1" }
   ],
   "item": [
     {
-      "name": "Final Project - Auth",
+      "name": "Lab 03 - Profiles (Validated & Paginated)",
       "item": [
         {
-          "name": "Register Customer (Sam Patel)",
+          "name": "Create Profile (Sam Patel)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Sam Patel\",\n  \"email\": \"sam@example.test\",\n  \"description\": \"Customer in North District\",\n  \"tags\": [\"north-district\"]\n}"
+            },
+            "url": "{{baseUrl}}/api/profiles"
+          }
+        },
+        {
+          "name": "Create Invalid Profile (Expect 400)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \" a \",\n  \"email\": \"not-an-email\",\n  \"description\": \"hi\",\n  \"tags\": null\n}"
+            },
+            "url": "{{baseUrl}}/api/profiles"
+          }
+        },
+        {
+          "name": "Create Duplicate Email (Expect 409)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Duplicate Sam\",\n  \"email\": \"SAM@EXAMPLE.TEST\",\n  \"description\": \"Duplicate email check\",\n  \"tags\": []\n}"
+            },
+            "url": "{{baseUrl}}/api/profiles"
+          }
+        },
+        {
+          "name": "List Profiles (Paginated)",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/profiles?page=0&size=10" }
+        },
+        {
+          "name": "List Profiles Out-Of-Range Page (Empty content)",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/profiles?page=99&size=10" }
+        },
+        {
+          "name": "List Profiles Invalid Paging (Expect 400)",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/profiles?page=-1&size=101" }
+        },
+        {
+          "name": "Search Profiles By Tag (Paginated)",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/profiles/search?tag=NORTH-DISTRICT&page=0&size=10" }
+        },
+        {
+          "name": "Get Profile Invalid ID (Expect 400)",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/profiles/0" }
+        },
+        {
+          "name": "Get Profile Missing ID (Expect 404)",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/profiles/99999" }
+        },
+        {
+          "name": "Replace Profile (PUT)",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Sam Patel\",\n  \"email\": \"sam@example.test\",\n  \"description\": \"Updated North District area\",\n  \"tags\": [\"north-district\", \"apartment\"]\n}"
+            },
+            "url": "{{baseUrl}}/api/profiles/{{profileId}}"
+          }
+        },
+        {
+          "name": "Patch Profile Empty No-Op (Expect 200)",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{}" },
+            "url": "{{baseUrl}}/api/profiles/{{profileId}}"
+          }
+        },
+        {
+          "name": "Patch Profile Explicit Null (Expect 400)",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"email\": null\n}" },
+            "url": "{{baseUrl}}/api/profiles/{{profileId}}"
+          }
+        },
+        {
+          "name": "Patch Profile Clear Tags (Expect 200)",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"tags\": []\n}" },
+            "url": "{{baseUrl}}/api/profiles/{{profileId}}"
+          }
+        },
+        {
+          "name": "Malformed JSON Body (Expect 400)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{bad json" },
+            "url": "{{baseUrl}}/api/profiles"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Lab 03 - Listings (Validated & Paginated)",
+      "item": [
+        {
+          "name": "Create Listing (Leaking kitchen tap)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Leaking kitchen tap\",\n  \"description\": \"Kitchen tap leaks at the base\",\n  \"tags\": [\"plumbing\"],\n  \"ownerId\": 1\n}"
+            },
+            "url": "{{baseUrl}}/api/listings"
+          }
+        },
+        {
+          "name": "List Listings (Paginated)",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/listings?page=0&size=10" }
+        },
+        {
+          "name": "Search Listings By Tag (plumbing, Paginated)",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/listings/search?tag=plumbing&page=0&size=10" }
+        },
+        {
+          "name": "Search Listings Missing Tag (Expect 400)",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/listings/search" }
+        },
+        {
+          "name": "Find Listings By Owner (Paginated)",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/listings/by-owner/{{profileId}}?page=0&size=10" }
+        },
+        {
+          "name": "Find Listings By Unknown Owner (Expect 404)",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/listings/by-owner/99999" }
+        },
+        {
+          "name": "Replace Listing (PUT)",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Replace kitchen mixer tap\",\n  \"description\": \"Mixer leaks continuously at the base\",\n  \"tags\": [\"plumbing\", \"kitchen\"],\n  \"ownerId\": 1\n}"
+            },
+            "url": "{{baseUrl}}/api/listings/{{listingId}}"
+          }
+        },
+        {
+          "name": "Patch Listing Explicit Null (Expect 400)",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"ownerId\": null\n}" },
+            "url": "{{baseUrl}}/api/listings/{{listingId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Final Project - Auth & Workflow",
+      "item": [
+        {
+          "name": "Register Customer",
           "request": {
             "method": "POST",
             "header": [{ "key": "Content-Type", "value": "application/json" }],
@@ -45,36 +215,7 @@
           }
         },
         {
-          "name": "Register Provider 2",
-          "request": {
-            "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"name\": \"QuickFix Pipes\",\n  \"email\": \"provider2@example.test\",\n  \"password\": \"password123\",\n  \"role\": \"PROVIDER\"\n}"
-            },
-            "url": "{{baseUrl}}/api/auth/register"
-          }
-        },
-        {
-          "name": "Login",
-          "request": {
-            "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"email\": \"sam@example.test\",\n  \"password\": \"password123\"\n}"
-            },
-            "url": "{{baseUrl}}/api/auth/login"
-          }
-        }
-      ]
-    },
-    {
-      "name": "Final Project - Workflow",
-      "item": [
-        {
-          "name": "Customer Posts Plumbing Request",
+          "name": "Customer Posts Job Request",
           "request": {
             "method": "POST",
             "header": [
@@ -89,7 +230,7 @@
           }
         },
         {
-          "name": "Provider Browses Open Requests (No exactAddress)",
+          "name": "Provider Browses Open Requests",
           "request": {
             "method": "GET",
             "header": [{ "key": "Authorization", "value": "Bearer {{provider1Token}}" }],
@@ -97,19 +238,7 @@
           }
         },
         {
-          "name": "Customer Uploads Photo",
-          "request": {
-            "method": "POST",
-            "header": [{ "key": "Authorization", "value": "Bearer {{customerToken}}" }],
-            "body": {
-              "mode": "formdata",
-              "formdata": [{ "key": "file", "type": "file", "src": "" }]
-            },
-            "url": "{{baseUrl}}/api/requests/{{requestId}}/photo"
-          }
-        },
-        {
-          "name": "Provider 1 Submits Quote",
+          "name": "Provider Submits Quote",
           "request": {
             "method": "POST",
             "header": [
@@ -118,36 +247,13 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"price\": 120.00,\n  \"proposedDate\": \"2026-12-30\",\n  \"notes\": \"Includes replacement gasket\"\n}"
+              "raw": "{\n  \"price\": 120.00,\n  \"proposedDate\": \"2026-12-30\",\n  \"notes\": \"Includes gasket\"\n}"
             },
             "url": "{{baseUrl}}/api/requests/{{requestId}}/quotes"
           }
         },
         {
-          "name": "Provider 2 Submits Quote",
-          "request": {
-            "method": "POST",
-            "header": [
-              { "key": "Content-Type", "value": "application/json" },
-              { "key": "Authorization", "value": "Bearer {{provider2Token}}" }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"price\": 150.00,\n  \"proposedDate\": \"2026-12-31\",\n  \"notes\": \"Full mixer check\"\n}"
-            },
-            "url": "{{baseUrl}}/api/requests/{{requestId}}/quotes"
-          }
-        },
-        {
-          "name": "Customer Compares Quotes",
-          "request": {
-            "method": "GET",
-            "header": [{ "key": "Authorization", "value": "Bearer {{customerToken}}" }],
-            "url": "{{baseUrl}}/api/requests/{{requestId}}/quotes"
-          }
-        },
-        {
-          "name": "Customer Accepts Quote 1",
+          "name": "Customer Accepts Quote",
           "request": {
             "method": "POST",
             "header": [{ "key": "Authorization", "value": "Bearer {{customerToken}}" }],
@@ -155,15 +261,7 @@
           }
         },
         {
-          "name": "Provider 2 Tries To View Booking (Expect 403)",
-          "request": {
-            "method": "GET",
-            "header": [{ "key": "Authorization", "value": "Bearer {{provider2Token}}" }],
-            "url": "{{baseUrl}}/api/bookings/{{bookingId}}"
-          }
-        },
-        {
-          "name": "Booked Provider Starts Job (IN_PROGRESS)",
+          "name": "Provider Updates Booking Status",
           "request": {
             "method": "PATCH",
             "header": [
@@ -175,99 +273,12 @@
           }
         },
         {
-          "name": "Booked Provider Completes Job (COMPLETED)",
-          "request": {
-            "method": "PATCH",
-            "header": [
-              { "key": "Content-Type", "value": "application/json" },
-              { "key": "Authorization", "value": "Bearer {{provider1Token}}" }
-            ],
-            "body": { "mode": "raw", "raw": "{\n  \"status\": \"COMPLETED\"\n}" },
-            "url": "{{baseUrl}}/api/bookings/{{bookingId}}/status"
-          }
-        },
-        {
-          "name": "Customer Checks Notifications",
+          "name": "List My Notifications",
           "request": {
             "method": "GET",
             "header": [{ "key": "Authorization", "value": "Bearer {{customerToken}}" }],
             "url": "{{baseUrl}}/api/notifications"
           }
-        }
-      ]
-    },
-    {
-      "name": "Lab 02 - Profiles",
-      "item": [
-        {
-          "name": "Create Profile (Sam Patel)",
-          "request": {
-            "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"name\": \"Sam Patel\",\n  \"email\": \"sam.lab2@example.test\",\n  \"description\": \"Customer in North District\",\n  \"tags\": [\"north-district\"]\n}"
-            },
-            "url": "{{baseUrl}}/api/profiles"
-          }
-        },
-        {
-          "name": "List Profiles",
-          "request": { "method": "GET", "url": "{{baseUrl}}/api/profiles" }
-        },
-        {
-          "name": "Search Profiles By Tag",
-          "request": { "method": "GET", "url": "{{baseUrl}}/api/profiles/search?tag=NORTH-DISTRICT" }
-        },
-        {
-          "name": "Replace Profile (PUT)",
-          "request": {
-            "method": "PUT",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"name\": \"Sam Patel\",\n  \"email\": \"sam.lab2@example.test\",\n  \"description\": \"Updated area\",\n  \"tags\": [\"north-district\", \"apartment\"]\n}"
-            },
-            "url": "{{baseUrl}}/api/profiles/{{profileId}}"
-          }
-        },
-        {
-          "name": "Patch Profile (PATCH)",
-          "request": {
-            "method": "PATCH",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": { "mode": "raw", "raw": "{\n  \"description\": \"Near North Park\",\n  \"email\": null\n}" },
-            "url": "{{baseUrl}}/api/profiles/{{profileId}}"
-          }
-        }
-      ]
-    },
-    {
-      "name": "Lab 02 - Listings",
-      "item": [
-        {
-          "name": "Create Listing",
-          "request": {
-            "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"title\": \"Leaking kitchen tap\",\n  \"description\": \"Kitchen tap leaks at the base\",\n  \"tags\": [\"plumbing\"],\n  \"ownerId\": 1\n}"
-            },
-            "url": "{{baseUrl}}/api/listings"
-          }
-        },
-        {
-          "name": "List Listings",
-          "request": { "method": "GET", "url": "{{baseUrl}}/api/listings" }
-        },
-        {
-          "name": "Search Listings By Tag",
-          "request": { "method": "GET", "url": "{{baseUrl}}/api/listings/search?tag=Plumbing" }
-        },
-        {
-          "name": "Find Listings By Owner ID",
-          "request": { "method": "GET", "url": "{{baseUrl}}/api/listings/by-owner/{{profileId}}" }
         }
       ]
     }
